@@ -13,6 +13,64 @@ This repository demonstrates an end-to-end observability solution for embedded d
 - Operational visualization (table, charts, and CSV export)
 - Automatic alerts for communication loss and temperature deviations
 
+## Problem it solves
+
+In distributed industrial environments, the lack of a structured telemetry architecture may lead to:
+
+- Lack of historical data traceability
+- Difficulty with remote diagnostics
+- No proactive alerting
+- Dependence on manual monitoring
+- Low scalability for onboarding new devices
+
+This project presents a modular and decoupled architecture designed to address these gaps through a complete ingestion, persistence, visualization, and active monitoring pipeline.
+
+## Technology stack
+
+- ESP32 (C++ / Arduino Framework)
+- MQTT (publish/subscribe model)
+- Python 3.10+
+- Flask (API and web backend)
+- Dash / Plotly (interactive dashboard)
+- MariaDB (relational persistence)
+- Telegram Bot API (notifications)
+
+## Potential use cases
+
+This architecture can be applied to:
+
+- Utilities monitoring (water, energy, temperature)
+- Building or school telemetry
+- Remote equipment supervision
+- Industrial environmental monitoring
+- IIoT projects with multiple distributed devices
+
+The structure is designed to support easy adaptation to different sensors and industrial scenarios.
+
+## Architecture decisions
+
+- Separation between ingestion (bridge), visualization (web_app), and monitoring (watchdog)
+- Relational persistence to simplify auditing and historical analysis
+- Environment variables to decouple credentials
+- Modular structure to scale by adding new publishers/consumers
+
+The goal was to keep low coupling between layers and allow incremental system evolution.
+
+## Data flow
+
+```text
+ESP32 -> MQTT Broker -> Python Bridge -> MariaDB
+                                       |
+                                       v
+                                   Flask/Dash
+                                       |
+                                       v
+                                    Watchdog
+                                       |
+                                       v
+                                    Telegram
+```
+
 ## Engineering highlight
 
 The firmware is designed as a **testing and prototyping baseline**, serving as a starting point for product evolution.  

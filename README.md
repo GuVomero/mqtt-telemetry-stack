@@ -13,6 +13,53 @@ Este repositório demonstra uma solução ponta a ponta para observabilidade de 
 - Visualização operacional (tabela, gráficos e exportação CSV)
 - Alertas automáticos para perda de comunicação e desvios de temperatura
 
+## Problema que resolve
+
+Em ambientes industriais distribuídos, a ausência de uma arquitetura estruturada de telemetria pode resultar em:
+
+- Falta de rastreabilidade histórica dos dados
+- Dificuldade de diagnóstico remoto
+- Ausência de alertas proativos
+- Dependência de monitoramento manual
+- Baixa escalabilidade para novos dispositivos
+
+Este projeto demonstra uma arquitetura modular e desacoplada capaz de resolver essas lacunas por meio de uma pipeline completa de ingestão, persistência, visualização e monitoramento ativo.
+
+## Stack tecnológica
+
+- ESP32 (C++ / Arduino Framework)
+- MQTT (modelo publish/subscribe)
+- Python 3.10+
+- Flask (API e backend web)
+- Dash / Plotly (dashboard interativo)
+- MariaDB (persistência relacional)
+- Telegram Bot API (notificações)
+
+## Casos de uso potenciais
+
+A arquitetura pode ser aplicada em:
+
+- Monitoramento de utilidades (água, energia, temperatura)
+- Telemetria predial ou escolar
+- Supervisão de equipamentos remotos
+- Monitoramento ambiental industrial
+- Projetos de IIoT com múltiplos dispositivos distribuídos
+
+A estrutura foi pensada para permitir fácil adaptação a diferentes tipos de sensores e cenários industriais.
+
+## Decisões de arquitetura
+
+- Separação entre ingestão (bridge), visualização (web_app) e monitoramento (watchdog)
+- Persistência relacional para facilitar auditoria e análise histórica
+- Uso de variáveis de ambiente para desacoplamento de credenciais
+- Estrutura modular para permitir escalabilidade por adição de novos publishers/consumidores
+
+O objetivo foi manter baixo acoplamento entre camadas e permitir evolução incremental do sistema.
+
+## Diagrama de arquitetura
+
+![Diagrama de arquitetura](arch_diagram.jpg)
+
 ## Destaque de engenharia
 
 O firmware foi desenvolvido como **base para testes e prototipação**, servindo como ponto de partida para evolução do produto.  
