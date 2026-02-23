@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-watchdog.py (Baobá — Câmara Fria)
+watchdog.py (Watchdog module for MQTT Telemetry Stack)
 
 Monitora a tabela leituras_telemetria e:
 - Alerta perda de comunicação (possível queda de energia OU internet)
@@ -71,7 +71,7 @@ TZ_UTC   = timezone.utc
 TZ_LOCAL = timezone(timedelta(hours=-3))
 
 # ---- Setpoints (ajuste depois) ----
-# Exemplo típico: câmara fria 2–6°C (ajuste conforme o cliente)
+# Exemplo: limites de temperatura de acordo com o cenário monitorado
 TEMP_HIGH_ALARM = 8.0   # dispara acima/igual
 TEMP_HIGH_CLEAR = 7.0   # normaliza abaixo/igual (histerese)
 
@@ -193,12 +193,12 @@ def msg_comm_alert(device: str, delta_min: int, ts_local: str, last_temp: Option
         extra += f"\nÚltimo RSSI: `{last_rssi} dBm`"
 
     return (
-        f"⚠️ *BAOBÁ — Perda de Comunicação (Câmara Fria)*\n\n"
+        f"⚠️ *MQTT Telemetry Stack — Perda de Comunicação*\n\n"
         f"Dispositivo `{device}` sem enviar dados há *{delta_min} min*.\n"
         f"Última atualização: `{ts_local}` (UTC-3)"
         f"{extra}\n\n"
         f"⚡ Possíveis causas: falta de energia no local *ou* perda de internet/Wi-Fi.\n"
-        f"ℹ️ Enquanto offline, a temperatura da câmara fria pode ficar sem atualização."
+        f"ℹ️ Enquanto offline, os dados de telemetria podem ficar sem atualização."
     )
 
 def msg_comm_ok(device: str, ts_local: str, temp: Optional[float], rssi: Optional[int]) -> str:
@@ -209,7 +209,7 @@ def msg_comm_ok(device: str, ts_local: str, temp: Optional[float], rssi: Optiona
         extra += f"\nRSSI: `{rssi} dBm`"
 
     return (
-        f"✅ *BAOBÁ — Comunicação Restabelecida*\n\n"
+        f"✅ *MQTT Telemetry Stack — Comunicação Restabelecida*\n\n"
         f"Dispositivo `{device}` voltou a enviar dados.\n"
         f"Última atualização: `{ts_local}` (UTC-3)"
         f"{extra}"
@@ -217,7 +217,7 @@ def msg_comm_ok(device: str, ts_local: str, temp: Optional[float], rssi: Optiona
 
 def msg_temp_high(device: str, ts_local: str, temp: float) -> str:
     return (
-        f"🔥 *BAOBÁ — Temperatura ALTA (Câmara Fria)*\n\n"
+        f"🔥 *MQTT Telemetry Stack — Temperatura ALTA*\n\n"
         f"Dispositivo `{device}`\n"
         f"Temperatura: *{temp:.1f}°C* (limite: *{TEMP_HIGH_ALARM:.1f}°C*)\n"
         f"Horário: `{ts_local}` (UTC-3)\n\n"
@@ -226,7 +226,7 @@ def msg_temp_high(device: str, ts_local: str, temp: float) -> str:
 
 def msg_temp_high_ok(device: str, ts_local: str, temp: float) -> str:
     return (
-        f"✅ *BAOBÁ — Temperatura ALTA Normalizada*\n\n"
+        f"✅ *MQTT Telemetry Stack — Temperatura ALTA Normalizada*\n\n"
         f"Dispositivo `{device}`\n"
         f"Temperatura: *{temp:.1f}°C*\n"
         f"Horário: `{ts_local}` (UTC-3)"
@@ -234,7 +234,7 @@ def msg_temp_high_ok(device: str, ts_local: str, temp: float) -> str:
 
 def msg_temp_low(device: str, ts_local: str, temp: float) -> str:
     return (
-        f"🧊 *BAOBÁ — Temperatura BAIXA/EXTREMA (Câmara Fria)*\n\n"
+        f"🧊 *MQTT Telemetry Stack — Temperatura BAIXA/EXTREMA*\n\n"
         f"Dispositivo `{device}`\n"
         f"Temperatura: *{temp:.1f}°C* (limite: *{TEMP_LOW_ALARM:.1f}°C*)\n"
         f"Horário: `{ts_local}` (UTC-3)\n\n"
@@ -243,7 +243,7 @@ def msg_temp_low(device: str, ts_local: str, temp: float) -> str:
 
 def msg_temp_low_ok(device: str, ts_local: str, temp: float) -> str:
     return (
-        f"✅ *BAOBÁ — Temperatura BAIXA Normalizada*\n\n"
+        f"✅ *MQTT Telemetry Stack — Temperatura BAIXA Normalizada*\n\n"
         f"Dispositivo `{device}`\n"
         f"Temperatura: *{temp:.1f}°C*\n"
         f"Horário: `{ts_local}` (UTC-3)"

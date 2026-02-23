@@ -254,7 +254,7 @@ def create_grafico_dash(server):
             html.Div(
                 [
                     html.H3(
-                        "Gráfico de Temperatura — Câmara Fria",
+                        "Gráfico de Temperatura — MQTT Telemetry Stack",
                         style={"margin": "0"},
                     ),
                     html.P(
