@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8" />
+  <title>Telemetria - Tabela</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="stylesheet" href="https://unpkg.com/@picocss/pico@2/css/pico.min.css">
+  <style>
+    body { padding: 1.5rem; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; }
+    .muted { color:#667085; }
+    table td, table th { white-space: nowrap; }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <header style="display:flex;justify-content:space-between;align-items:center;margin:0 0 12px">
+      <h3 style="margin:0">Últimas Leituras MQTT</h3>
+      <small class="muted mono">
+        Atualiza a cada <span id="intervalo">30</span>s •
+        Última atualização: <span id="lastUpdate">—</span>
+      </small>
+    </header>
+
+    <nav style="margin-bottom:12px">
+      <a href="/" class="secondary">← Voltar ao menu</a>
+      <a href="/grafico/" class="secondary">Ir para o gráfico</a>
+    </nav>
+
+    {% if err %}
+      <article class="contrast">
+        <h4>Erro de conexão</h4>
+        <p>{{ err }}</p>
+      </article>
+    {% endif %}
+
+    <div style="overflow:auto">
+      <table id="leiturasTable">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Timestamp (UTC)</th>
+            <th>Device</th>
+            <th>Temp (°C)</th>
+            <th>RSSI</th>
+            <th>IP</th>
+          </tr>
+        </thead>
+        <tbody>
+        {% if rows and rows|length > 0 %}
+          {% for r in rows %}
+            <tr>
+              <td class="mono">{{ r.id }}</td>
+              <td class="mono">{{ r.ts_utc }}</td>
+              <td>{{ r.device or "—" }}</td>
+              <td>{{ r.temp_c if r.temp_c is not none else "—" }}</td>
+              <td>{{ r.rssi if r.rssi is not none else "—" }}</td>
+              <td class="mono">{{ r.ip or "—" }}</td>
+            </tr>
+          {% endfor %}
+        {% else %}
+          <tr><td colspan="6" class="muted">Nenhum dado disponível ainda.</td></tr>
+        {% endif %}
+        </tbody>
+      </table>
+    </div>
+  </main>
+
+  <script>
+    const TABELA = document.querySelector('#leiturasTable tbody');
+    const lastUpdateEl = document.getElementById('lastUpdate');
+    const INTERVALO_MS = 30000; // 30 segundos
+
+    async function carregarLeituras() {
+      try {
+        const resp = await fetch('/api/leituras', { cache: 'no-store' });
+        if (!resp.ok) throw new Error('HTTP ' + resp.status);
+        const json = await resp.json();
+        if (!json.ok) throw new Error(json.error || 'Erro na API');
+
+        const linhas = json.data || [];
+        const recentes = linhas.slice(0, 20);
+
+        let html = '';
+        if (recentes.length === 0) {
+          html = `<tr><td colspan="6" class="muted">Nenhum dado disponível.</td></tr>`;
+        } else {
+          for (const r of recentes) {
+            html += `
+              <tr>
+                <td class="mono">${r.id ?? '—'}</td>
+                <td class="mono">${r.ts_utc ?? '—'}</td>
+                <td>${r.device ?? '—'}</td>
+                <td>${r.temp_c ?? '—'}</td>
+                <td>${r.rssi ?? '—'}</td>
+                <td class="mono">${r.ip ?? '—'}</td>
+              </tr>`;
+          }
+        }
+        TABELA.innerHTML = html;
+
+        const agora = new Date();
+        lastUpdateEl.textContent = agora.toLocaleString();
+      } catch (e) {
+        console.error('Falha ao carregar leituras:', e);
+        TABELA.innerHTML = `<tr><td colspan="6" class="muted">Erro ao atualizar: ${e.message}</td></tr>`;
+      }
+    }
+
+    // Primeiro carregamento e loop de 30s
+    carregarLeituras();
+    setInterval(carregarLeituras, INTERVALO_MS);
+  </script>
+</body>
+</html>

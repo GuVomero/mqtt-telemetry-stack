@@ -1,0 +1,28 @@
+# Ambiente virtual
+venv/
+.venv/
+env/
+.env
+.env.*
+!.env.example
+
+# Python caches
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+.mypy_cache/
+
+# Logs
+*.log
+
+# VSCode / IDE
+.vscode/
+.idea/
+.DS_Store
+
+# Arquivos temporários
+*.swp
+*.swo
+*~

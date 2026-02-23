@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8" />
+  <title>Exportar CSV</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #121212;
+      color: #f1f1f1;
+      margin: 0; padding: 0;
+      display: flex; align-items: center; justify-content: center;
+      min-height: 100vh;
+    }
+    .container {
+      width: 92%; max-width: 820px;
+      background: #1e1e1e; border-radius: 12px; padding: 28px;
+      box-shadow: 0 6px 20px rgba(0,0,0,.5);
+      animation: fadeIn .3s ease;
+    }
+    h1 { margin: 0 0 12px; font-size: 1.9rem; text-align: center; }
+    p { margin: 0 0 18px; color: #cfcfcf; text-align: center; }
+    form { display: grid; gap: 16px; margin-top: 14px; }
+    .row { display: grid; gap: 14px; grid-template-columns: 1fr 1fr; }
+    label { font-size: .95rem; color: #d8d8d8; }
+    select, input[type="checkbox"] {
+      background:#2a2a2a; color:#f1f1f1; border:1px solid #3a3a3a; border-radius:8px;
+      padding: 10px 12px; width: 100%;
+    }
+    .checkbox { display:flex; align-items:center; gap:10px; }
+    .actions { display:flex; gap:16px; justify-content:center; margin-top: 8px; flex-wrap:wrap; }
+    .btn { padding: 12px 20px; border:none; border-radius:8px; cursor:pointer; font-weight:700; text-decoration:none; }
+    .btn-download { background:#2b7cff; color:#fff; }
+    .btn-download:hover { background:#1a5dcc; }
+    .btn-back { background:#444; color:#f1f1f1; }
+    .btn-back:hover { background:#666; }
+    @keyframes fadeIn { from{opacity:0; transform:translateY(10px)} to{opacity:1; transform:translateY(0)} }
+    @media (max-width:640px){ .row{grid-template-columns:1fr} }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Exportar dados em CSV</h1>
+    <p>Escolha o período e o formato do horário. Ao enviar, o arquivo será baixado.</p>
+
+    <!-- Formulário GET: envia para /download_csv com parâmetros -->
+    <form method="GET" action="{{ url_for('download_csv') }}">
+      <div class="row">
+        <div>
+          <label for="interval">Período</label>
+          <select id="interval" name="interval" required>
+            <option value="1h">Última 1 hora</option>
+            <option value="6h">Últimas 6 horas</option>
+            <option value="24h" selected>Últimas 24 horas</option>
+            <option value="7d">Últimos 7 dias</option>
+            <option value="all">Tudo</option>
+          </select>
+        </div>
+        <div class="checkbox" style="margin-top: 28px;">
+          <input type="checkbox" id="tz_local" name="tz" value="local" />
+          <label for="tz_local">Converter horário para local (UTC-3)</label>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button type="submit" class="btn btn-download">Baixar CSV</button>
+        <a href="{{ url_for('home') }}" class="btn btn-back">Voltar ao Início</a>
+      </div>
+    </form>
+  </div>
+</body>
+</html>

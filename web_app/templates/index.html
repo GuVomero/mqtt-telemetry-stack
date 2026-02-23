@@ -1,0 +1,541 @@
+<!doctype html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8" />
+  <title>Câmara Fria — Monitoramento</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <!-- Material Icons (igual Baobá) -->
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
+  <!-- Fonte clean -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --bg: #f6f8fc;
+      --surface: #ffffff;
+      --surface-2: #f2f5fb;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e5e7eb;
+      --shadow: 0 10px 30px rgba(15, 23, 42, .08);
+      --shadow-soft: 0 8px 20px rgba(15, 23, 42, .06);
+
+      --primary: #2563eb;
+      --primary-600: #1d4ed8;
+      --primary-050: #eff6ff;
+
+      --ok: #16a34a;
+      --warn: #d97706;
+      --danger: #dc2626;
+
+      --radius: 18px;
+    }
+
+    *{ box-sizing: border-box; }
+    html, body{ height: 100%; }
+    body{
+      margin: 0;
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background: radial-gradient(1200px 800px at 20% 0%, #ffffff 0%, var(--bg) 60%, #eef2ff 100%);
+      color: var(--text);
+    }
+
+    /* Layout */
+    .page{
+      min-height: 100%;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .topbar{
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: rgba(255,255,255,.75);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(229,231,235,.8);
+    }
+
+    .topbar-inner{
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand{
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-badge{
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--primary) 0%, #60a5fa 100%);
+      box-shadow: var(--shadow-soft);
+      display: grid;
+      place-items: center;
+      color: #fff;
+      user-select: none;
+    }
+
+    .brand-title{
+      display: flex;
+      flex-direction: column;
+      line-height: 1.1;
+    }
+    .brand-title strong{
+      font-size: 14px;
+      letter-spacing: .2px;
+    }
+    .brand-title span{
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .pill{
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,.9);
+      color: var(--muted);
+      font-size: 12px;
+      white-space: nowrap;
+    }
+    .pill .material-icons-round{
+      font-size: 18px;
+      color: var(--primary);
+    }
+
+    main{
+      flex: 1;
+      max-width: 980px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 28px 20px 36px;
+    }
+
+    .hero{
+      display: grid;
+      gap: 16px;
+      padding: 22px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: linear-gradient(180deg, #ffffff 0%, var(--surface-2) 100%);
+      box-shadow: var(--shadow);
+    }
+
+    .hero h1{
+      margin: 0;
+      font-size: 22px;
+      letter-spacing: -0.2px;
+    }
+    .hero p{
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.55;
+      max-width: 70ch;
+    }
+
+    .cards{
+      margin-top: 18px;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    @media (max-width: 740px){
+      .cards{ grid-template-columns: 1fr; }
+      .topbar-inner{ padding: 14px 16px; }
+      main{ padding: 22px 16px 30px; }
+    }
+
+    .card-link{
+      text-decoration: none;
+      color: inherit;
+      display: block;
+    }
+
+    .card{
+      position: relative;
+      border-radius: var(--radius);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-soft);
+      padding: 18px 18px 16px;
+      transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease;
+      overflow: hidden;
+    }
+
+    .card:focus,
+    .card:hover{
+      transform: translateY(-2px);
+      border-color: rgba(37, 99, 235, .35);
+      box-shadow: 0 16px 32px rgba(15, 23, 42, .10);
+      outline: none;
+    }
+
+    .card::before{
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(600px 180px at 20% 0%, rgba(37, 99, 235, .10), transparent 55%);
+      pointer-events: none;
+    }
+
+    .card-head{
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .icon-wrap{
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: var(--primary-050);
+      border: 1px solid rgba(37, 99, 235, .18);
+      display: grid;
+      place-items: center;
+    }
+    .icon-wrap .material-icons-round{
+      font-size: 22px;
+      color: var(--primary);
+    }
+
+    .chip{
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--muted);
+      background: #fff;
+      border: 1px solid var(--border);
+      padding: 7px 10px;
+      border-radius: 999px;
+      user-select: none;
+    }
+    .chip .material-icons-round{ font-size: 16px; color: var(--muted); }
+
+    .card h2{
+      margin: 0 0 6px;
+      font-size: 16px;
+      letter-spacing: -0.1px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .card p{
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.55;
+      position: relative;
+      z-index: 1;
+    }
+
+    .card-footer{
+      margin-top: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .btn{
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .btn-primary{
+      background: linear-gradient(180deg, var(--primary) 0%, var(--primary-600) 100%);
+      color: #fff;
+      border: 1px solid rgba(29, 78, 216, .5);
+    }
+
+    .btn .material-icons-round{ font-size: 18px; }
+
+    .right-arrow{
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 34px;
+      border-radius: 12px;
+      background: rgba(2, 6, 23, .04);
+      border: 1px solid rgba(15, 23, 42, .08);
+      color: var(--muted);
+    }
+    .right-arrow .material-icons-round{ font-size: 18px; }
+
+    /* Links úteis */
+    .tools{
+      margin-top: 16px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: rgba(255,255,255,.8);
+      overflow: hidden;
+    }
+
+    .tools summary{
+      list-style: none;
+      cursor: pointer;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-weight: 700;
+      font-size: 13px;
+      color: var(--text);
+      user-select: none;
+    }
+    .tools summary::-webkit-details-marker{ display: none; }
+
+    .tools summary .left{
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .tools summary .material-icons-round{
+      font-size: 18px;
+      color: var(--primary);
+    }
+
+    .tools .content{
+      border-top: 1px solid var(--border);
+      padding: 12px 16px 14px;
+      display: grid;
+      gap: 10px;
+    }
+
+    .tool-link{
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      border: 1px solid rgba(229,231,235,.9);
+      background: #fff;
+      text-decoration: none;
+      color: var(--text);
+      transition: transform .12s ease, border-color .12s ease;
+    }
+    .tool-link:hover{
+      transform: translateY(-1px);
+      border-color: rgba(37, 99, 235, .30);
+    }
+
+    .tool-left{
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .tool-left .material-icons-round{
+      font-size: 18px;
+      color: var(--muted);
+    }
+    .tool-left div{
+      display: grid;
+      gap: 2px;
+      min-width: 0;
+    }
+    .tool-left strong{
+      font-size: 13px;
+      line-height: 1.2;
+    }
+    .tool-left span{
+      font-size: 12px;
+      color: var(--muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 52ch;
+    }
+
+    footer{
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 0 20px 18px;
+      color: var(--muted);
+      font-size: 12px;
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="page">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand">
+          <div class="brand-badge" aria-hidden="true">
+            <span class="material-icons-round">ac_unit</span>
+          </div>
+          <div class="brand-title">
+            <strong>Câmara Fria</strong>
+            <span>Painel de monitoramento</span>
+          </div>
+        </div>
+
+        <div class="pill" title="Página inicial do painel">
+          <span class="material-icons-round" aria-hidden="true">insights</span>
+          <span>Visão geral</span>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <h1>Monitoramento de Temperatura</h1>
+        <p>
+          Acesse o <strong>histórico de leituras</strong> ou visualize a <strong>tendência</strong> da temperatura ao longo do tempo.
+          Ideal para identificar picos, possíveis falhas e eventos de operação.
+        </p>
+
+        <div class="cards">
+          <!-- HISTÓRICO -->
+          <a class="card-link" href="{{ url_for('table') }}">
+            <article class="card" tabindex="0" aria-label="Acessar histórico de leituras">
+              <div class="card-head">
+                <div class="icon-wrap" aria-hidden="true">
+                  <span class="material-icons-round">history</span>
+                </div>
+                <div class="chip" title="Leituras registradas">
+                  <span class="material-icons-round" aria-hidden="true">database</span>
+                  <span>Leituras</span>
+                </div>
+              </div>
+
+              <h2>Histórico</h2>
+              <p>Consulte registros com data e hora, filtre períodos e valide ocorrências.</p>
+
+              <div class="card-footer">
+                <span class="btn btn-primary">
+                  <span class="material-icons-round" aria-hidden="true">open_in_new</span>
+                  Abrir
+                </span>
+                <span class="right-arrow" aria-hidden="true">
+                  <span class="material-icons-round">arrow_forward</span>
+                </span>
+              </div>
+            </article>
+          </a>
+
+          <!-- GRÁFICO -->
+          <a class="card-link" href="/grafico/">
+            <article class="card" tabindex="0" aria-label="Acessar gráfico de temperatura">
+              <div class="card-head">
+                <div class="icon-wrap" aria-hidden="true">
+                  <span class="material-icons-round">timeline</span>
+                </div>
+                <div class="chip" title="Visualização temporal">
+                  <span class="material-icons-round" aria-hidden="true">show_chart</span>
+                  <span>Tendência</span>
+                </div>
+              </div>
+
+              <h2>Gráfico de temperatura</h2>
+              <p>Visualize a curva ao longo do tempo para detectar picos e padrões de operação.</p>
+
+              <div class="card-footer">
+                <span class="btn btn-primary">
+                  <span class="material-icons-round" aria-hidden="true">open_in_new</span>
+                  Abrir
+                </span>
+                <span class="right-arrow" aria-hidden="true">
+                  <span class="material-icons-round">arrow_forward</span>
+                </span>
+              </div>
+            </article>
+          </a>
+        </div>
+
+        <!-- Diagnóstico e exportação -->
+        <details class="tools">
+          <summary>
+            <span class="left">
+              <span class="material-icons-round" aria-hidden="true">handyman</span>
+              Diagnóstico e exportação
+            </span>
+            <span class="material-icons-round" aria-hidden="true">expand_more</span>
+          </summary>
+
+          <div class="content">
+            <a class="tool-link" href="/api/leituras">
+              <span class="tool-left">
+                <span class="material-icons-round" aria-hidden="true">data_object</span>
+                <div>
+                  <strong>API de leituras</strong>
+                  <span>Retorna as leituras em JSON para integração.</span>
+                </div>
+              </span>
+              <span class="material-icons-round" aria-hidden="true">chevron_right</span>
+            </a>
+
+            <a class="tool-link" href="/healthz">
+              <span class="tool-left">
+                <span class="material-icons-round" aria-hidden="true">health_and_safety</span>
+                <div>
+                  <strong>Status do serviço</strong>
+                  <span>Verifica se a aplicação está online e respondendo.</span>
+                </div>
+              </span>
+              <span class="material-icons-round" aria-hidden="true">chevron_right</span>
+            </a>
+
+            <a class="tool-link" href="/csv_export">
+              <span class="tool-left">
+                <span class="material-icons-round" aria-hidden="true">download</span>
+                <div>
+                  <strong>Exportar CSV</strong>
+                  <span>Baixe os dados para análise externa e relatórios.</span>
+                </div>
+              </span>
+              <span class="material-icons-round" aria-hidden="true">chevron_right</span>
+            </a>
+          </div>
+        </details>
+      </section>
+    </main>
+
+    <footer>
+      <span>© {{ (year if year is defined else "") }} Monitoramento — Câmara Fria</span>
+      <span>Versão: painel inicial</span>
+    </footer>
+  </div>
+</body>
+</html>
