@@ -56,20 +56,9 @@ The structure is designed to support easy adaptation to different sensors and in
 
 The goal was to keep low coupling between layers and allow incremental system evolution.
 
-## Data flow
+## Architecture diagram
 
-```text
-ESP32 -> MQTT Broker -> Python Bridge -> MariaDB
-                                       |
-                                       v
-                                   Flask/Dash
-                                       |
-                                       v
-                                    Watchdog
-                                       |
-                                       v
-                                    Telegram
-```
+![Architecture diagram](arch_diagram.png)
 
 ## Engineering highlight
 

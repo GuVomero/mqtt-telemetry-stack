@@ -58,7 +58,7 @@ O objetivo foi manter baixo acoplamento entre camadas e permitir evolução incr
 
 ## Diagrama de arquitetura
 
-![Diagrama de arquitetura](arch_diagram.jpg)
+![Diagrama de arquitetura](arch_diagram.png)
 
 ## Destaque de engenharia
 
